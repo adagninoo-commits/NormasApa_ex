@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica Interactiva: Normas APA 7ª Edición</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .score-container {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #1976D2;
+        }
+
+        .score {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #1976D2;
+        }
+
+        .progress-bar {
+            flex: 1;
+            margin: 0 20px;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50 0%, #8BC34A 100%);
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-number {
+            color: #1976D2;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .example-text {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-style: italic;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+
+        .option:hover {
+            background: #e9ecef;
+            border-color: #1976D2;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #1976D2;
+            font-weight: 500;
+        }
+
+        .option.correct {
+            background: #c8e6c9;
+            border-color: #4CAF50;
+            animation: pulse 0.5s;
+        }
+
+        .option.incorrect {
+            background: #ffcdd2;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .input-area {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            margin: 10px 0;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .input-area:focus {
+            outline: none;
+            border-color: #1976D2;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #c8e6c9;
+            border: 2px solid #4CAF50;
+            color: #2e7d32;
+        }
+
+        .feedback.incorrect {
+            background: #ffcdd2;
+            border: 2px solid #f44336;
+            color: #c62828;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #1976D2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1565C0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(25, 118, 210, 0.3);
+        }
+
+        .btn-secondary {
+            background: #757575;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #616161;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .final-score {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .final-score.show {
+            display: block;
+        }
+
+        .final-score h2 {
+            color: #1976D2;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .score-excellent {
+            background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%);
+        }
+
+        .score-good {
+            background: linear-gradient(135deg, #2196F3 0%, #03A9F4 100%);
+        }
+
+        .score-fair {
+            background: linear-gradient(135deg, #FF9800 0%, #FFC107 100%);
+        }
+
+        .score-poor {
+            background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
+        }
+
+        .review-btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: #1976D2;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .review-btn:hover {
+            background: #1565C0;
+            transform: scale(1.05);
+        }
+
+        .hint {
+            background: #e3f2fd;
+            border-left: 4px solid #1976D2;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 0.95em;
+            color: #0d47a1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Práctica Interactiva: Normas APA 7ª</h1>
+            <p>Pon a prueba tus conocimientos sobre citación y referencias</p>
+        </div>
+
+        <div class="score-container">
+            <div class="score">
+                Puntuación: <span id="current-score">0</span> / <span id="total-score">0</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
+            </div>
+            <div class="score">
+                Pregunta <span id="current-question">1</span> / <span id="total-questions">10</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Las preguntas se generarán dinámicamente -->
+            <div id="questions-container"></div>
+
+            <div class="final-score" id="final-score">
+                <h2>¡Ejercicio Completado!</h2>
+                <div class="score-circle" id="score-circle">
+                    0%
+                </div>
+                <p id="score-message" style="font-size: 1.3em; color: #666; margin: 20px 0;"></p>
+                <button class="review-btn" onclick="location.reload()">🔄 Volver a Intentar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                id: 1,
+                type: 'multiple-choice',
+                question: '¿Cuál de las siguientes es una cita NARRATIVA?',
+                options: [
+                    'La inteligencia artificial ha transformado la industria (Martínez, 2021).',
+                    'Martínez (2021) señala que la inteligencia artificial ha transformado la industria.',
+                    'Según el autor, la IA es importante (Martínez, 2021).',
+                    'La transformación industrial es evidente (ver Martínez, 2021).'
+                ],
+                correct: 1,
+                explanation: 'En la cita narrativa, el apellido del autor forma parte de la redacción del texto, seguido del año entre paréntesis.',
+                points: 10
+            },
+            {
+                id: 2,
+                type: 'multiple-choice',
+                question: 'Cuando hay tres o más autores, ¿qué se usa en APA 7ª desde la PRIMERA cita?',
+                options: [
+                    'Se escriben todos los nombres',
+                    'Se usa "et al." desde la primera cita',
+                    'Se usan solo los dos primeros autores',
+                    'Se usa "et al." solo después de la primera cita'
+                ],
+                correct: 1,
+                explanation: 'En APA 7ª edición, cuando hay tres o más autores, se usa "et al." desde la primera cita. Por ejemplo: López et al. (2021)',
+                points: 10
+            },
+            {
+                id: 3,
+                type: 'multiple-choice',
+                question: '¿Cuál es el formato CORRECTO de esta referencia de artículo?',
+                example: 'Autores: Juan Pérez y María López | Año: 2020 | Artículo: Robótica industrial | Revista: Ingeniería Moderna | Volumen: 15 | Páginas: 45-60',
+                options: [
+                    'Pérez, J. y López, M. (2020). "Robótica industrial". Ingeniería Moderna, 15, 45-60.',
+                    'Pérez, J., & López, M. (2020). Robótica industrial. Ingeniería Moderna, 15, 45-60.',
+                    'Pérez, J., & López, M. (2020). Robótica industrial. *Ingeniería Moderna*, *15*, 45-60.',
+                    'Juan Pérez & María López (2020). Robótica industrial. Ingeniería Moderna, vol. 15, pp. 45-60.'
+                ],
+                correct: 2,
+                explanation: 'El formato correcto incluye: iniciales, "&", año, título sin comillas, revista en cursiva, volumen en cursiva, páginas sin "pp."',
+                points: 10
+            },
+            {
+                id: 4,
+                type: 'multiple-choice',
+                question: 'En una cita parentética con DOS autores, ¿qué símbolo se usa entre ellos?',
+                options: [
+                    'Se usa "y" → (García y López, 2020)',
+                    'Se usa "&" → (García & López, 2020)',
+                    'Se usa coma → (García, López, 2020)',
+                    'Se usa "et al." → (García et al., 2020)'
+                ],
+                correct: 1,
+                explanation: 'En citas parentéticas se usa "&" entre autores. En narrativas se usa "y". Ejemplo parentética: (García & López, 2020)',
+                points: 10
+            },
+            {
+                id: 5,
+                type: 'multiple-choice',
+                question: '¿Qué elemento va en CURSIVA en una referencia de libro?',
+                options: [
+                    'El nombre del autor',
+                    'El año de publicación',
+                    'El título del libro',
+                    'La editorial'
+                ],
+                correct: 2,
+                explanation: 'En referencias de libros, el título va en cursiva. Solo la primera palabra y nombres propios van en mayúscula.',
+                points: 10
+            },
+            {
+                id: 6,
+                type: 'multiple-choice',
+                question: 'Lee el texto: "La motivación es importante" (García, 2020). ¿Qué tipo de cita es?',
+                options: [
+                    'Cita narrativa',
+                    'Cita parentética',
+                    'Paráfrasis',
+                    'Cita textual'
+                ],
+                correct: 1,
+                explanation: 'Es una cita parentética porque la información del autor y año va entre paréntesis al final de la idea.',
+                points: 10
+            },
+            {
+                id: 7,
+                type: 'multiple-choice',
+                question: 'En APA 7ª, ¿qué ya NO se incluye en referencias de sitios web?',
+                options: [
+                    'El nombre del autor',
+                    'El año de publicación',
+                    'La frase "Recuperado de"',
+                    'La URL completa'
+                ],
+                correct: 2,
+                explanation: 'APA 7ª eliminó la frase "Recuperado de" antes de las URLs. Tampoco se incluye la fecha de acceso para contenido estable.',
+                points: 10
+            },
+            {
+                id: 8,
+                type: 'multiple-choice',
+                question: '¿Cuál es una PARÁFRASIS correcta del siguiente texto?\n\nOriginal: "Los estudiantes motivados obtienen mejores calificaciones" (López, 2019).',
+                options: [
+                    'Los alumnos motivados consiguen mejores notas (López, 2019).',
+                    'López (2019) sostiene que existe una relación positiva entre la motivación estudiantil y el rendimiento académico.',
+                    'Los estudiantes con motivación obtienen buenas calificaciones.',
+                    '"Los estudiantes motivados obtienen mejores calificaciones" según López (2019).'
+                ],
+                correct: 1,
+                explanation: 'La paráfrasis correcta reescribe completamente la idea con propias palabras e incluye la cita. La opción A solo cambia sinónimos, C omite la cita, y D es textual.',
+                points: 10
+            },
+            {
+                id: 9,
+                type: 'multiple-choice',
+                question: 'Convierte a cita NARRATIVA: "La tecnología mejora el aprendizaje (Martínez, 2021)."',
+                options: [
+                    'Martínez (2021) señala que la tecnología mejora el aprendizaje.',
+                    'Según Martínez, 2021, la tecnología mejora el aprendizaje.',
+                    'La tecnología, según Martínez (2021), mejora el aprendizaje.',
+                    'En 2021, Martínez dice que la tecnología mejora el aprendizaje.'
+                ],
+                correct: 0,
+                explanation: 'En narrativa, el apellido del autor va al inicio de la oración, seguido del año entre paréntesis, luego el verbo y el contenido.',
+                points: 10
+            },
+            {
+                id: 10,
+                type: 'multiple-choice',
+                question: '¿Qué formato es CORRECTO para una cita textual con número de página?',
+                options: [
+                    'Según García (2020, pág. 45) "la educación es fundamental".',
+                    'García (2020) afirma que "la educación es fundamental" (p. 45).',
+                    '"La educación es fundamental" García (2020, p. 45).',
+                    'García afirma que "la educación es fundamental" (2020, página 45).'
+                ],
+                correct: 1,
+                explanation: 'El formato correcto es: Autor (año) + verbo + "cita textual" (p. número). La abreviatura es "p." no "pág." ni "página".',
+                points: 10
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredQuestions = 0;
+
+        function initQuiz() {
+            const container = document.getElementById('questions-container');
+            document.getElementById('total-questions').textContent = questions.length;
+            document.getElementById('total-score').textContent = questions.reduce((sum, q) => sum + q.points, 0);
+            
+            questions.forEach((q, index) => {
+                const card = createQuestionCard(q, index);
+                container.appendChild(card);
+            });
+
+            showQuestion(0);
+        }
+
+        function createQuestionCard(question, index) {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `question-${index}`;
+
+            let html = `
+                <div class="question-number">Pregunta ${index + 1} de ${questions.length}</div>
+                <div class="question-text">${question.question}</div>
+            `;
+
+            if (question.example) {
+                html += `<div class="example-text">${question.example}</div>`;
+            }
+
+            if (question.type === 'multiple-choice') {
+                html += '<div class="options">';
+                question.options.forEach((option, i) => {
+                    html += `
+                        <div class="option" onclick="selectOption(${index}, ${i})" id="option-${index}-${i}">
+                            ${String.fromCharCode(65 + i)}) ${option}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            html += `
+                <div class="feedback" id="feedback-${index}">
+                    <div class="feedback-title" id="feedback-title-${index}"></div>
+                    <div id="feedback-text-${index}"></div>
+                </div>
+                <div class="buttons">
+                    <button class="btn btn-primary" onclick="checkAnswer(${index})" id="check-${index}">
+                        Verificar Respuesta
+                    </button>
+                    <button class="btn btn-secondary" onclick="nextQuestion()" id="next-${index}" style="display:none;">
+                        Siguiente →
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+            return card;
+        }
+
+        function showQuestion(index) {
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`question-${index}`).classList.add('active');
+            document.getElementById('current-question').textContent = index + 1;
+            currentQuestionIndex = index;
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            const question = questions[questionIndex];
+            document.querySelectorAll(`#question-${questionIndex} .option`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.getElementById(`option-${questionIndex}-${optionIndex}`).classList.add('selected');
+            question.selectedAnswer = optionIndex;
+        }
+
+        function checkAnswer(index) {
+            const question = questions[index];
+            
+            if (question.selectedAnswer === undefined) {
+                alert('Por favor selecciona una respuesta');
+                return;
+            }
+
+            const isCorrect = question.selectedAnswer === question.correct;
+            const feedback = document.getElementById(`feedback-${index}`);
+            const feedbackTitle = document.getElementById(`feedback-title-${index}`);
+            const feedbackText = document.getElementById(`feedback-text-${index}`);
+
+            document.querySelectorAll(`#question-${index} .option`).forEach((opt, i) => {
+                opt.style.pointerEvents = 'none';
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === question.selectedAnswer && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+            });
+
+            if (isCorrect) {
+                score += question.points;
+                feedback.className = 'feedback show correct';
+                feedbackTitle.textContent = '✅ ¡Correcto!';
+                feedbackText.textContent = question.explanation;
+            } else {
+                feedback.className = 'feedback show incorrect';
+                feedbackTitle.textContent = '❌ Incorrecto';
+                feedbackText.textContent = `La respuesta correcta es: ${String.fromCharCode(65 + question.correct)}. ${question.explanation}`;
+            }
+
+            document.getElementById(`check-${index}`).style.display = 'none';
+            document.getElementById(`next-${index}`).style.display = 'block';
+            
+            answeredQuestions++;
+            updateScore();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                showQuestion(currentQuestionIndex + 1);
+            } else {
+                showFinalScore();
+            }
+        }
+
+        function updateScore() {
+            document.getElementById('current-score').textContent = score;
+            const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
+            const percentage = (score / totalPoints) * 100;
+            document.getElementById('progress').style.width = percentage + '%';
+        }
+
+        function showFinalScore() {
+            document.getElementById('questions-container').style.display = 'none';
+            const finalScoreDiv = document.getElementById('final-score');
+            finalScoreDiv.classList.add('show');
+
+            const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
+            const percentage = Math.round((score / totalPoints) * 100);
+            
+            const scoreCircle = document.getElementById('score-circle');
+            scoreCircle.textContent = percentage + '%';
+
+            let message = '';
+            let scoreClass = '';
+
+            if (percentage >= 90) {
+                message = '¡Excelente! Dominas muy bien las normas APA 7ª edición.';
+                scoreClass = 'score-excellent';
+            } else if (percentage >= 70) {
+                message = '¡Bien hecho! Tienes un buen conocimiento. Practica un poco más las áreas donde tuviste errores.';
+                scoreClass = 'score-good';
+            } else if (percentage >= 50) {
+                message = 'Vas por buen camino, pero necesitas repasar algunos conceptos. Revisa el material y vuelve a intentar.';
+                scoreClass = 'score-fair';
+            } else {
+                message = 'Necesitas estudiar más las normas APA. Te recomendamos revisar el manual y practicar nuevamente.';
+                scoreClass = 'score-poor';
+            }
+
+            scoreCircle.className = `score-circle ${scoreClass}`;
+            document.getElementById('score-message').textContent = message;
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
